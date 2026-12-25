@@ -1,0 +1,42 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Redis Live Board</title>
+</head>
+<body>
+    <h1>Redis Live Board</h1>
+
+    <input id="message" placeholder="Enter announcement">
+    <button onclick="publishMessage()">Publish</button>
+
+    <h2>Live Announcements</h2>
+    <ul id="messages"></ul>
+
+    <script>
+        // Connect to SSE
+        const events = new EventSource("/events");
+
+        // Receive live announcements
+        events.onmessage = (event) => {
+            const li = document.createElement("li");
+            li.textContent = event.data;
+
+            document.getElementById("messages").appendChild(li);
+        };
+
+        // Publish announcement
+        async function publishMessage() {
+            const message = document.getElementById("message").value;
+
+            await fetch("/publish", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message })
+            });
+        }
+    </script>
+</body>
+</html>
